@@ -1,0 +1,55 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/02/FullAdder.hdl
+
+/**
+ * Computes the sum of three bits.
+ */
+
+CHIP FullAdder {
+    IN a, b, c;  // 1-bit inputs
+    OUT sum,     // Right bit of a + b + c
+        carry;   // Left bit of a + b + c
+
+    PARTS:
+    // using basic gates
+    // sum
+    // Not(in=a, out=nota);
+    // Not(in=b, out=notb);
+    // Not(in=c, out=notc);
+
+    // And(a=notc, b=nota, out=notcandnotb);
+    // And(a=b, b=notcandnotb, out=notabc);
+
+    // And(a=notc, b=a, out=notcanda);
+    // And(a=notb, b=notcanda, out=notcbanda);
+
+    // And(a=c, b=nota, out=candnota);
+    // And(a=candnota, b=notb, out=candnotab);
+
+    // And(a=c, b=a, out=aandc);
+    // And(a=aandc, b=b, out=andabc);    
+
+    // Or(a=notabc, b=notcbanda, out=or1);
+    // Or(a=or1, b=candnotab, out=or2);
+    // Or(a=or2, b=andabc, out=sum);
+    
+    // // carry
+    // And(a=notc, b=a, out=notanda);
+    // And(a=notanda, b=b, out=notandab);
+
+    // And(a=candnota, b=b, out=notaandcb);
+
+    // And(a=c, b=a, out=canda);
+    // And(a=canda, b=notb, out=notbandca);
+
+    // Or(a=notandab, b=notaandcb, out=or3);
+    // Or(a=or3, b=notbandca, out=or4);
+    // Or(a=or4, b=andabc, out=carry);
+
+    // two half adders approach
+    HalfAdder(a=b, b=c, sum=sum1, carry=c1);
+    HalfAdder(a=sum1, b=a, sum=sum, carry=c2);
+    Xor(a=c1, b=c2, out=carry);
+}

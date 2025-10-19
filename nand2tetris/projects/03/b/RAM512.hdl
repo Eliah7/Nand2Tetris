@@ -1,0 +1,56 @@
+// This file is part of the materials accompanying the book 
+// "The Elements of Computing Systems" by Nisan and Schocken, 
+// MIT Press. Book site: www.idc.ac.il/tecs
+// File name: projects/03/b/RAM512.hdl
+
+/**
+ * Memory of 512 registers, each 16 bit-wide. Out holds the value
+ * stored at the memory location specified by address. If load==1, then 
+ * the in value is loaded into the memory location specified by address 
+ * (the loaded value will be emitted to out from the next time step onward).
+ */
+
+CHIP RAM512 {
+    IN in[16], load, address[9];
+    OUT out[16];
+
+    PARTS:
+    DMux(in=load, sel=address[8], a=add21, b=add22);
+
+    // DMux - add[1]
+    DMux(in=add21, sel=address[7], a=add21i, b=add21ii);
+
+    // DMux - add[0]
+    DMux(in=add21i, sel=address[6], a=add21iI, b=add21iII);
+    DMux(in=add21ii, sel=address[6], a=add21iiI, b=add21iiII);
+
+    RAM64(in=in, load=add21iI, address=address[0..5], out=out21iI);
+    RAM64(in=in, load=add21iII, address=address[0..5], out=out21iII);
+    RAM64(in=in, load=add21iiI, address=address[0..5], out=out21iiI);
+    RAM64(in=in, load=add21iiII, address=address[0..5], out=out21iiII);
+
+    // DMux - add[1]
+    DMux(in=add22, sel=address[7], a=add22i, b=add22ii);
+
+    DMux(in=add22i, sel=address[6], a=add22iI, b=add22iII);
+    DMux(in=add22ii, sel=address[6], a=add22iiI, b=add22iiII);
+
+    RAM64(in=in, load=add22iI, address=address[0..5], out=out22iI);
+    RAM64(in=in, load=add22iII, address=address[0..5], out=out22iII);
+    RAM64(in=in, load=add22iiI, address=address[0..5], out=out22iiI);
+    RAM64(in=in, load=add22iiII, address=address[0..5], out=out22iiII);
+
+    // Mux - add[0]
+    Mux16(a=out21iI, b=out21iII, sel=address[6], out=mux0i);
+    Mux16(a=out21iiI, b=out21iiII, sel=address[6], out=mux0ii);
+
+    Mux16(a=out22iI, b=out22iII, sel=address[6], out=mux0iii);
+    Mux16(a=out22iiI, b=out22iiII, sel=address[6], out=mux0iv);
+
+    // Mux - add[1]
+    Mux16(a=mux0i, b=mux0ii, sel=address[7], out=mux1i);
+    Mux16(a=mux0iii, b=mux0iv, sel=address[7], out=mux1ii);
+
+    // Mux - add[2]
+    Mux16(a=mux1i, b=mux1ii, sel=address[8], out=out);
+}

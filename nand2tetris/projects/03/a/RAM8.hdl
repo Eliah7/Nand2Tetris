@@ -1,0 +1,57 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/03/a/RAM8.hdl
+
+/**
+ * Memory of 8 registers, each 16 bit-wide. Out holds the value
+ * stored at the memory location specified by address. If load==1, then 
+ * the in value is loaded into the memory location specified by address 
+ * (the loaded value will be emitted to out from the next time step onward).
+ */
+
+CHIP RAM8 {
+    IN in[16], load, address[3];
+    OUT out[16];
+
+    PARTS:
+    // DMux - add[2]
+    DMux(in=load, sel=address[2], a=add21, b=add22);
+
+    // DMux - add[1]
+    DMux(in=add21, sel=address[1], a=add21i, b=add21ii);
+
+    // DMux - add[0]
+    DMux(in=add21i, sel=address[0], a=add21iI, b=add21iII);
+    DMux(in=add21ii, sel=address[0], a=add21iiI, b=add21iiII);
+
+    Register(in=in, load=add21iI, out=out21iI);
+    Register(in=in, load=add21iII, out=out21iII);
+    Register(in=in, load=add21iiI, out=out21iiI);
+    Register(in=in, load=add21iiII, out=out21iiII);
+
+    // DMux - add[1]
+    DMux(in=add22, sel=address[1], a=add22i, b=add22ii);
+
+    DMux(in=add22i, sel=address[0], a=add22iI, b=add22iII);
+    DMux(in=add22ii, sel=address[0], a=add22iiI, b=add22iiII);
+
+    Register(in=in, load=add22iI, out=out22iI);
+    Register(in=in, load=add22iII, out=out22iII);
+    Register(in=in, load=add22iiI, out=out22iiI);
+    Register(in=in, load=add22iiII, out=out22iiII);
+
+    // Mux - add[0]
+    Mux16(a=out21iI, b=out21iII, sel=address[0], out=mux0i);
+    Mux16(a=out21iiI, b=out21iiII, sel=address[0], out=mux0ii);
+
+    Mux16(a=out22iI, b=out22iII, sel=address[0], out=mux0iii);
+    Mux16(a=out22iiI, b=out22iiII, sel=address[0], out=mux0iv);
+
+    // Mux - add[1]
+    Mux16(a=mux0i, b=mux0ii, sel=address[1], out=mux1i);
+    Mux16(a=mux0iii, b=mux0iv, sel=address[1], out=mux1ii);
+
+    // Mux - add[2]
+    Mux16(a=mux1i, b=mux1ii, sel=address[2], out=out);
+}

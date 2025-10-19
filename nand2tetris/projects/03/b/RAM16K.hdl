@@ -1,0 +1,35 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/03/b/RAM16K.hdl
+
+/**
+ * Memory of 16K registers, each 16 bit-wide. Out holds the value
+ * stored at the memory location specified by address. If load==1, then 
+ * the in value is loaded into the memory location specified by address 
+ * (the loaded value will be emitted to out from the next time step onward).
+ */
+
+CHIP RAM16K {
+    IN in[16], load, address[14];
+    OUT out[16];
+
+    PARTS:
+    DMux(in=load, sel=address[13], a=add21, b=add22);
+
+    // DMux - add[1]
+    DMux(in=add21, sel=address[12], a=add21i, b=add21ii);
+    DMux(in=add22, sel=address[12], a=add22i, b=add22ii);
+
+    RAM4K(in=in, load=add21i, address=address[0..11], out=out21iI);
+    RAM4K(in=in, load=add21ii, address=address[0..11], out=out21iII);
+    RAM4K(in=in, load=add22i, address=address[0..11], out=out21iiI);
+    RAM4K(in=in, load=add22ii, address=address[0..11], out=out21iiII);
+
+    // Mux - add[1]
+    Mux16(a=out21iI, b=out21iII, sel=address[12], out=mux1i);
+    Mux16(a=out21iiI, b=out21iiII, sel=address[12], out=mux1ii);
+
+    // Mux - add[2]
+    Mux16(a=mux1i, b=mux1ii, sel=address[13], out=out);
+}

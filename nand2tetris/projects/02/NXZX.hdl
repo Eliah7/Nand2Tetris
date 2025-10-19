@@ -1,0 +1,31 @@
+CHIP  NXZX {
+    IN x[16], nx, zx;
+    OUT out[16];
+
+    // return result of applying nx and zx for a 16 bit input
+    PARTS:
+    // using multiplexers
+    Mux16(a=x, b=false, sel=zx, out=outzx);
+    Not16(in=outzx, out=notoutzx);
+    Mux16(a=outzx, b=notoutzx, sel=nx, out=out);
+
+    // Using primitive logic gates
+    // Not(in=nx, out=notnx);
+    // Not(in=zx, out=notzx);
+    // Not16(in=x, out=notx);
+
+    // And(a=nx, b=notzx, out=andnxnotzx);
+    // And16To1(x=notx, a=andnxnotzx, out=andnotxnxnotzx);
+    
+    // And(a=nx, b=zx, out=andnxzx);
+    // And16To1(x=notx, a=andnxzx, out=andnotxandnxzx);
+
+    // And(a=notzx, b=notnx, out=andnotnxnotzx);
+    // And16To1(x=x, a=andnotnxnotzx, out=andxandnotnxnotzx);
+
+    // And16To1(x=x, a=andnxzx, out=andxnxzx);
+
+    // Or16(a=andnotxnxnotzx, b=andnotxandnxzx, out=tempOr);
+    // Or16(a=andxandnotnxnotzx, b=tempOr, out=tempOr2);
+    // Or16(a=andxnxzx, b=tempOr2, out=out);
+}

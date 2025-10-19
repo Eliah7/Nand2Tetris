@@ -1,0 +1,31 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/02/Inc16.hdl
+
+/**
+ * 16-bit cumulative incrementer:
+ * out = in[0] + in[1] + ... + in[15] (arithmetic addition)
+ */
+
+CHIP Incr16 {
+    IN in[16];
+    OUT out, carry;
+
+    PARTS:
+    FullAdder(a=in[0], b=in[1], c=false, sum=a1, carry=c1);
+    FullAdder(a=a1, b=in[2], c=c1, sum=a2, carry=c2);
+    FullAdder(a=a2, b=in[3], c=c2, sum=a3, carry=c3);
+    FullAdder(a=a3, b=in[4], c=c3, sum=a4, carry=c4);
+    FullAdder(a=a4, b=in[5], c=c4, sum=a5, carry=c5);
+    FullAdder(a=a5, b=in[6], c=c5, sum=a6, carry=c6);
+    FullAdder(a=a6, b=in[7], c=c6, sum=a7, carry=c7);
+    FullAdder(a=a7, b=in[8], c=c7, sum=a8, carry=c8);
+    FullAdder(a=a8, b=in[9], c=c8, sum=a9, carry=c9);
+    FullAdder(a=a9, b=in[10], c=c9, sum=a10, carry=c10);
+    FullAdder(a=a10, b=in[11], c=c10, sum=a11, carry=c11);
+    FullAdder(a=a11, b=in[12], c=c11, sum=a12, carry=c12);
+    FullAdder(a=a12, b=in[13], c=c12, sum=a13, carry=c13);
+    FullAdder(a=a13, b=in[14], c=c13, sum=a14, carry=c14);
+    FullAdder(a=a14, b=in[15], c=c14, sum=out, carry=carry);
+}
